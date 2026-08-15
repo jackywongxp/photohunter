@@ -5,9 +5,8 @@ from collections import defaultdict
 from pathlib import Path
 
 import cv2
-from sqlalchemy import select
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.config import get_settings
 from app.models import Face, Job, JobStatus, Person, Photo
@@ -75,11 +74,9 @@ async def run_scan(session: AsyncSession, job_id: str, progress_cb) -> None:
     job.source_fingerprint = compute_source_fingerprint(source)
     await session.commit()
 
-    # Clear prior scan data
-    for photo in list(job.photos):
-        await session.delete(photo)
-    for person in list(job.persons):
-        await session.delete(person)
+    # Clear prior scan data without lazy-loading relationships in async context.
+    await session.execute(delete(Photo).where(Photo.job_id == job_id))
+    await session.execute(delete(Person).where(Person.job_id == job_id))
     await session.commit()
 
     photo_paths = iter_source_photos(source)
