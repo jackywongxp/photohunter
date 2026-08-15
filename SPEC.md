@@ -1,8 +1,8 @@
-# Luca Photo Finder — Technical Spec (v2)
+# Photohunter — Technical Spec (v2)
 
 ## Overview
 
-A local web app that scans a folder of photos, automatically detects and groups all faces by person, lets the user select which person(s) they want (e.g., Luca, Sophia), then copies matched photos to a destination folder and archives the rest for review.
+A local web app that scans a folder of photos, automatically detects and groups all faces by person, lets the user select which person(s) they want (e.g., Alex, Jordan), then copies matched photos to a destination folder and archives the rest for review.
 
 ## Key Difference from v1
 
@@ -36,7 +36,7 @@ v1 required upfront reference photos. v2 is **discovery-first**: the app scans e
   - Name label (auto-generated: "Person 1", "Person 2"...) — user can rename
   - Photo count ("appears in 23 photos")
   - Checkbox / click to select
-- User selects one or more persons (e.g., clicks "Person 3" → renames to "Luca", clicks "Person 5" → renames to "Sophia")
+- User selects one or more persons (e.g., clicks "Person 3" → renames to "Alex", clicks "Person 5" → renames to "Jordan")
 - Multiple selection supported — photos matching ANY selected person are included
 
 ### Step 5: Review Matched Photos — Main Panel
@@ -89,10 +89,10 @@ v1 required upfront reference photos. v2 is **discovery-first**: the app scans e
 │  │ └──┘ ☐       │  │  └────┘ └────┘ └────┘ └────┘ └────┘  │ │
 │  │ ┌──┐ Person 2 │  │  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐  │ │
 │  │ │  │ 23 photos│  │  │IMG6│ │IMG7│ │IMG8│ │IMG9│ │IMG10│ │ │
-│  │ └──┘ ☑ Luca  │  │  └────┘ └────┘ └────┘ └────┘ └────┘  │ │
+│  │ └──┘ ☑ Alex  │  │  └────┘ └────┘ └────┘ └────┘ └────┘  │ │
 │  │ ┌──┐ Person 3 │  │                                        │ │
 │  │ │  │ 8 photos │  │  87 photos matched                     │ │
-│  │ └──┘ ☑ Sophia│  │                                        │ │
+│  │ └──┘ ☑ Jordan│  │                                        │ │
 │  │ ┌──┐ Unknown  │  │                                        │ │
 │  │ │  │ 3 photos │  │                                        │ │
 │  │ └──┘ ☐       │  │                                        │ │
@@ -116,13 +116,13 @@ v1 required upfront reference photos. v2 is **discovery-first**: the app scans e
 
 ### Why Clustering Instead of Reference Matching?
 
-v1 required the user to provide reference photos of Luca before scanning. v2 flips this:
-- **v1**: "Here's Luca's face → find photos matching it" (reference-based)
-- **v2**: "Scan everything → show me who's in these photos → I'll pick Luca" (discovery-based)
+v1 required the user to provide reference photos of Alex before scanning. v2 flips this:
+- **v1**: "Here's Alex's face → find photos matching it" (reference-based)
+- **v2**: "Scan everything → show me who's in these photos → I'll pick Alex" (discovery-based)
 
 v2 is better because:
 - No need to prepare reference photos in advance
-- User can see ALL people detected and pick multiple (Luca + Sophia in one pass)
+- User can see ALL people detected and pick multiple (Alex + Jordan in one pass)
 - User might not have a good single reference photo — the app finds the best face in each cluster automatically
 - More natural workflow — like Google Photos or Apple Photos "People" album
 
@@ -142,17 +142,17 @@ v2 is better because:
 
 | Parameter | Default | Range | Notes |
 |-----------|---------|-------|-------|
-| `clustering_threshold` | 0.4 | 0.3-0.5 | Lower = more strict (splits similar people). Higher = more lenient (merges similar people). For kids, 0.38 recommended |
+| `clustering_threshold` | 0.4 | 0.3-0.5 | Lower = more strict (splits similar people). Higher = more lenient (merges similar people). For group photos with similar-looking people, 0.38 recommended |
 | `min_cluster_size` | 2 | 1-5 | Clusters with fewer faces → "Unknown" bucket. Reduces noise from false detections |
 | `face_detect_model` | "small" | "small"/"large" | "small" = faster (HOG-based). "large" = CNN, more accurate but 10x slower |
 | `face_detect_upsample` | 1 | 0-2 | Upsample image before detection. 2 = finds smaller/distant faces but slower |
 | `num_jitters` | 1 | 1-3 | Re-samples for encoding stability |
 | `tolerance` | 0.55 | 0.4-0.7 | Used in Step 5 to confirm a face belongs to selected person (lower = stricter) |
 
-### Recommended Settings for Kids' Photos
+### Recommended Settings for Group Photos
 
 ```python
-CLUSTERING_THRESHOLD = 0.38  # kids have similar features, slightly stricter
+CLUSTERING_THRESHOLD = 0.38  # similar-looking people, slightly stricter
 MIN_CLUSTER_SIZE = 2          # single-face clusters → Unknown (reduces noise)
 FACE_DETECT_MODEL = "small"   # batch processing, speed matters
 FACE_DETECT_UPSAMPLE = 1      # default; bump to 2 if missing distant faces
@@ -166,12 +166,12 @@ TOLERANCE = 0.55              # confirmation match threshold
 ```
 ┌──────────────────────────────────────────────────────┐
 │                                                      │
-│              📸 Luca Photo Finder                    │
+│              📸 Alex Photo Finder                    │
 │                                                      │
 │         Select a folder of photos to start           │
 │                                                      │
 │    ┌────────────────────────────────────────┐        │
-│    │  /home/jacky/photos/camp-2026/         │  Browse│
+│    │  /home/user/photos/event-photos-2026/         │  Browse│
 │    └────────────────────────────────────────┘        │
 │                                                      │
 │                   [ Start Scanning ]                 │
@@ -211,7 +211,7 @@ TOLERANCE = 0.55              # confirmation match threshold
 │ │👤│ │👤│     │  └─────┘ └─────┘ └─────┘ └─────┘    │
 │ │  │ │  │     │  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐    │
 │ └──┘ └──┘     │  │     │ │     │ │     │ │     │    │
-│ Luca   Sophia │  │IMG09│ │IMG10│ │IMG11│ │IMG12│    │
+│ Alex   Jordan │  │IMG09│ │IMG10│ │IMG11│ │IMG12│    │
 │ 23 ph   18 ph │  │  ✅ │ │  ✅ │ │  ✅ │ │  ✅ │    │
 │ ☑       ☑     │  └─────┘ └─────┘ └─────┘ └─────┘    │
 │                │                                      │
@@ -243,20 +243,20 @@ TOLERANCE = 0.55              # confirmation match threshold
 │                                                      │
 │  Copy 87 matched photos to:                         │
 │  ┌──────────────────────────────────────┐ [Browse]  │
-│  │ /home/jacky/photos/luca-camp-2026/   │           │
+│  │ /home/user/photos/selected-photos-2026/   │           │
 │  └──────────────────────────────────────┘           │
 │                                                      │
 │  Archive 63 non-matched photos to:                  │
 │  ┌──────────────────────────────────────┐ [Browse]  │
-│  │ /home/jacky/photos/camp-2026/_archive│           │
+│  │ /home/user/photos/event-photos-2026/_archive│           │
 │  └──────────────────────────────────────┘           │
 │                                                      │
 │  ☑ Copy matched (keep originals in place)           │
 │  ☐ Move non-matched to archive (delete from source) │
 │                                                      │
 │  Summary:                                           │
-│    ✅ 87 photos → /luca-camp-2026/ (copied)         │
-│    📦 63 photos → /camp-2026/_archive/ (moved)      │
+│    ✅ 87 photos → /selected-photos-2026/ (copied)         │
+│    📦 63 photos → /event-photos-2026/_archive/ (moved)      │
 │                                                      │
 │         [Cancel]     [Confirm & Execute]             │
 └──────────────────────────────────────────────────────┘
@@ -269,11 +269,11 @@ TOLERANCE = 0.55              # confirmation match threshold
 ├──────────────────────────────────────────────────────┤
 │                                                      │
 │  ✅ 87 photos copied to:                             │
-│     /home/jacky/photos/luca-camp-2026/               │
+│     /home/user/photos/selected-photos-2026/               │
 │     [Open Folder]                                    │
 │                                                      │
 │  📦 63 photos archived to:                          │
-│     /home/jacky/photos/camp-2026/_archive/            │
+│     /home/user/photos/event-photos-2026/_archive/            │
 │     [Open Folder]                                    │
 │                                                      │
 │  Operation log saved: archive_log.json               │
@@ -292,7 +292,7 @@ TOLERANCE = 0.55              # confirmation match threshold
 │    ┌────────────────────────────────────────┐        │
 │    │                                        │        │
 │    │     ┌─────┐                            │        │
-│    │     │ 🟢  │  ← Luca (98% match)       │        │
+│    │     │ 🟢  │  ← Alex (98% match)       │        │
 │    │     └─────┘                            │        │
 │    │              ┌─────┐                  │        │
 │    │              │ ⚪  │  ← Person 4      │        │
@@ -301,7 +301,7 @@ TOLERANCE = 0.55              # confirmation match threshold
 │    └────────────────────────────────────────┘        │
 │                                                      │
 │  Detected: 2 faces                                   │
-│  - Face 1: Luca (0.32 distance) ✅                  │
+│  - Face 1: Alex (0.32 distance) ✅                  │
 │  - Face 2: Person 4 (not selected)                  │
 │                                                      │
 │  [Include in copy]  [Exclude from copy]              │
@@ -316,7 +316,7 @@ TOLERANCE = 0.55              # confirmation match threshold
 | `/api/scan` | POST | Start scanning folder (body: `{folder: "/path"}`) |
 | `/api/scan/status` | GET (SSE) | Live scan progress stream |
 | `/api/clusters` | GET | Get all face clusters (person groups) |
-| `/api/clusters/<id>` | PATCH | Rename a cluster (body: `{name: "Luca"}`) |
+| `/api/clusters/<id>` | PATCH | Rename a cluster (body: `{name: "Alex"}`) |
 | `/api/photos` | GET | Get all photos, optionally filtered by selected clusters |
 | `/api/photos/<filename>` | GET | Get single photo detail with face boxes |
 | `/api/photos/<filename>/exclude` | POST | Exclude a photo from copy despite matching |
@@ -334,13 +334,13 @@ TOLERANCE = 0.55              # confirmation match threshold
 ```json
 {
   "scan_date": "2026-08-13T14:30:00",
-  "source_folder": "/home/jacky/photos/camp-2026/",
+  "source_folder": "/home/user/photos/event-photos-2026/",
   "total_photos": 150,
   "total_faces": 342,
   "clusters": [
     {
       "cluster_id": 0,
-      "name": "Luca",
+      "name": "Alex",
       "face_count": 23,
       "photo_count": 23,
       "representative_face": "facecrop/0/12.jpg",
@@ -352,7 +352,7 @@ TOLERANCE = 0.55              # confirmation match threshold
     },
     {
       "cluster_id": 1,
-      "name": "Sophia",
+      "name": "Jordan",
       "face_count": 18,
       "photo_count": 18,
       "representative_face": "facecrop/1/7.jpg",
@@ -381,7 +381,7 @@ TOLERANCE = 0.55              # confirmation match threshold
   "photos": [
     {
       "filename": "IMG_001.jpg",
-      "path": "/home/jacky/photos/camp-2026/IMG_001.jpg",
+      "path": "/home/user/photos/event-photos-2026/IMG_001.jpg",
       "faces": [
         {"face_id": 5, "cluster_id": 0, "box": {"top": 100, "right": 200, "bottom": 250, "left": 50}, "distance": 0.28},
         {"face_id": 6, "cluster_id": 2, "box": {"top": 110, "right": 310, "bottom": 260, "left": 160}, "distance": 0.45}
@@ -398,9 +398,9 @@ TOLERANCE = 0.55              # confirmation match threshold
 ```json
 {
   "timestamp": "2026-08-13T15:00:00",
-  "source": "/home/jacky/photos/camp-2026/",
-  "destination": "/home/jacky/photos/luca-camp-2026/",
-  "archive": "/home/jacky/photos/camp-2026/_archive/",
+  "source": "/home/user/photos/event-photos-2026/",
+  "destination": "/home/user/photos/selected-photos-2026/",
+  "archive": "/home/user/photos/event-photos-2026/_archive/",
   "operations": {
     "copied": [
       {"filename": "IMG_001.jpg", "from": "...", "to": "..."},
@@ -441,7 +441,7 @@ COPY_NOT_MOVE = True               # copy matched (keep originals), move non-mat
 ## File Structure
 
 ```
-luca-photo-finder/
+photohunter/
 ├── app.py                 # Flask app (main entry point)
 ├── config.py              # Configuration
 ├── scanner.py             # Face detection + encoding
@@ -498,7 +498,7 @@ numpy>=1.24
 
 | Edge Case | Mitigation |
 |-----------|------------|
-| **Two kids look very similar** (Luca + similar-aged friend) | Clustering may merge them into one cluster. User can lower threshold via advanced settings, or split cluster manually (future enhancement). Tolerance for confirmation step helps distinguish. |
+| **Two people look very similar** (Alex + similar-aged friend) | Clustering may merge them into one cluster. User can lower threshold via advanced settings, or split cluster manually (future enhancement). Tolerance for confirmation step helps distinguish. |
 | **Same person looks different across photos** (hat, sunglasses, angle) | May split into two clusters. User selects both clusters and renames to same person. |
 | **No face detected** (scenery, back of head, blurred) | Photo won't appear in any cluster. Shows in "non-matched" archive for manual review. |
 | **HEIC format** (iPhone photos) | Convert to JPG via pillow-heif before processing |
@@ -513,14 +513,14 @@ numpy>=1.24
 
 - **100% local**: No internet connection required, no cloud APIs called
 - **No photos leave the machine**: All processing on-device
-- **Kids' photos**: No external processing of minors' images
+- **Personal photos**: All processing stays on your machine; nothing is uploaded
 - **Non-destructive**: Matched photos are copied (not moved) by default; originals stay in place
 - **Undo supported**: Last operation can be reversed
 - **Face embeddings stored locally**: In scan_results.json, deleted when app is closed (or kept for re-scan)
 
 ## Limitations
 
-1. **Clustering accuracy on children**: face_recognition models are trained primarily on adult faces. Children's faces are less distinguishable, so clustering may over-merge (similar kids in one cluster) or over-split (same kid with different accessories in different clusters). User can adjust threshold and manually select multiple clusters for the same person.
+1. **Clustering accuracy on similar-looking people**: face_recognition models work best on frontal adult faces. Similar-looking people in group photos may over-merge (two people in one cluster) or over-split (one person with different accessories in different clusters). User can adjust threshold and manually select multiple clusters for the same person.
 2. **Memory usage**: All face embeddings are held in memory for clustering. ~342 faces × 128 dims × 8 bytes ≈ 350KB — negligible. But image loading during scan uses memory. For 1000+ photos, process in batches.
 3. **Side profiles**: The "small" model detects frontal and near-frontal faces best. Profiles > 45° may be missed.
 4. **No persistent session**: If app is closed mid-review, scan_results.json preserves the scan but UI selection state (which clusters selected, which photos excluded) is lost. Consider auto-saving selections to a session file.
@@ -530,7 +530,7 @@ numpy>=1.24
 
 1. **Manual cluster split/merge**: If two people are in one cluster, user can drag faces into separate groups. If one person is in two clusters, user can merge them.
 2. **Re-scan with adjusted threshold**: Change clustering threshold without re-detecting faces (reuses cached embeddings).
-3. **Multi-folder mode**: Scan multiple folders at once (e.g., camp + school + birthday).
+3. **Multi-folder mode**: Scan multiple folders at once (e.g., vacation + reunion + birthday).
 4. **Date grouping**: Use EXIF dates to group photos by day, show timeline.
 5. **Export gallery**: Generate a static HTML gallery of matched photos to share with family.
 6. **Keyboard shortcuts**: J/K navigate photos, 1-9 select clusters, Space to exclude/include, Enter to confirm.

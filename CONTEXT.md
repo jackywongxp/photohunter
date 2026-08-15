@@ -6,14 +6,14 @@ A local app that discovers people in a folder of photos so you can select who to
 
 **Photohunter**:
 The product. You select Persons; Matches are Copied, unmatched Photos are Moved to Archive, Excluded Photos are Moved to Bad.
-_Avoid_: Luca Photo Finder, photo hunter, keeper (as a product word)
+_Avoid_: photo hunter, keeper (as a product word)
 
 **Job**:
 One run against one Source, from choosing the folder through Execute and Undo of that Execute. The same Source may be used for another Job later. If you quit after Scan, the Job can Resume.
 _Avoid_: session, scan (as the whole run), sort
 
 **Person**:
-A discovered someone: in v1, one cluster of Faces treated as one selectable identity. The user types the name (Luca is an example, not a built-in). Rename is a label, not a merge. Two Persons may have the same name. Face memory can auto-label a Person on a later Scan.
+A discovered someone: in v1, one cluster of Faces treated as one selectable identity. The user types any display name (e.g. Alex — not a built-in). Rename is a label, not a merge. Two Persons may have the same name. Face memory can auto-label a Person on a later Scan.
 _Avoid_: cluster (in the UI), identity, profile
 
 **Rename**:

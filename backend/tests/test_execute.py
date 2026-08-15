@@ -44,7 +44,7 @@ async def job_with_files(session: AsyncSession, tmp_path: Path):
     session.add(job)
     await session.flush()
 
-    person = Person(job_id=job.id, name="Luca", selected=True)
+    person = Person(job_id=job.id, name="Alex", selected=True)
     session.add(person)
     await session.flush()
 
@@ -155,5 +155,5 @@ def test_face_memory_learn_named_only(tmp_path, monkeypatch):
 
     learn_from_execute("Person 1", [np.ones(512, dtype=np.float32)])
     assert _load_memory() == {}
-    learn_from_execute("Luca", [np.ones(512, dtype=np.float32)])
-    assert "Luca" in _load_memory()
+    learn_from_execute("Alex", [np.ones(512, dtype=np.float32)])
+    assert "Alex" in _load_memory()

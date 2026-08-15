@@ -10,3 +10,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 backend/static/
+
+# User/runtime data — never commit
+.photohunter/
+**/facecrops/
+**/thumbnails/
+scan_results.json
+archive_log.json
